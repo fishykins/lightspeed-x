@@ -1,5 +1,6 @@
 mod brand;
 mod category;
+mod mapper;
 mod product;
 mod supplier;
 mod webhook;

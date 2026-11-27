@@ -53,6 +53,7 @@ pub struct WebhookSale {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WebhookSaleCustomer {
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub balance: Decimal,
 
     pub company_name: Option<String>,
@@ -94,6 +95,7 @@ pub struct WebhookSaleCustomer {
 
     pub last_name: Option<String>,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub loyalty_balance: Decimal,
 
     pub mobile: Option<String>,
@@ -109,6 +111,7 @@ pub struct WebhookSaleCustomer {
     #[serde(deserialize_with = "crate::models::common::deserialize_lightspeed_datetime")]
     pub updated_at: DateTime<Utc>,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub year_to_date: Decimal,
 }
 
@@ -125,8 +128,11 @@ pub struct WebhookUser {
 
     pub name: String,
 
+    #[serde(default, deserialize_with = "crate::models::common::deserialize_optional_decimal")]
     pub target_daily: Option<Decimal>,
+    #[serde(default, deserialize_with = "crate::models::common::deserialize_optional_decimal")]
     pub target_weekly: Option<Decimal>,
+    #[serde(default, deserialize_with = "crate::models::common::deserialize_optional_decimal")]
     pub target_monthly: Option<Decimal>,
 
     #[serde(deserialize_with = "crate::models::common::deserialize_lightspeed_datetime")]
@@ -135,14 +141,19 @@ pub struct WebhookUser {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WebhookSaleTotals {
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub total_loyalty: Decimal,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub total_payment: Decimal,
     /// Looks like the price ex vat (probably).
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub total_price: Decimal,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub total_tax: Decimal,
     /// Total to pay, including vat.
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub total_to_pay: Decimal,
 }
 
@@ -152,38 +163,48 @@ pub struct WebhookSaleTax {
 
     pub name: String,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub rate: Decimal,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub tax: Decimal,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WebhookSaleProduct {
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub discount: Decimal,
 
     pub id: Uuid,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub loyalty_value: Decimal,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub price: Decimal,
 
     pub price_set: bool,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub price_total: Decimal,
 
     pub product_id: Uuid,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub quantity: Decimal,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub tax: Decimal,
 
     pub tax_id: Uuid,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub tax_total: Decimal,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WebhookSalePayment {
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub amount: Decimal,
 
     pub id: Uuid,

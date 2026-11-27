@@ -1,4 +1,5 @@
 use chrono::{DateTime, Utc};
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
 use crate::models::{
@@ -56,15 +57,20 @@ pub struct Sale {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SaleTotals {
-    pub loyalty: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub loyalty: Decimal,
 
-    pub price: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub price: Decimal,
 
-    pub price_incl_tax: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub price_incl_tax: Decimal,
 
-    pub surcharge: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub surcharge: Decimal,
 
-    pub tax: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub tax: Decimal,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -108,13 +114,39 @@ pub struct SaleSource {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
 pub enum SaleState {
-    Open,
+    #[serde(rename = "closed")]
     Closed,
-    Parked,
+
+    #[serde(rename = "DISPATCHED_CLOSED")]
+    DispatchedClosed,
+
+    #[serde(rename = "voided")]
     Voided,
-    Completed,
+
+    #[serde(rename = "ONACCOUNT")]
+    OnAccount,
+
+    #[serde(rename = "ONACCOUNT_CLOSED")]
+    OnAccountClosed,
+
+    #[serde(rename = "pending")]
+    Pending,
+
+    #[serde(rename = "AWAITING_DISPATCH")]
+    AwaitingDispatch,
+
+    #[serde(rename = "parked")]
+    Parked,
+
+    #[serde(rename = "PICKED_UP_CLOSED")]
+    PickedUpClosed,
+
+    #[serde(rename = "SAVED")]
+    Saved,
+
+    #[serde(rename = "AWAITING_PICKUP")]
+    AwaitingPickup,
 
     #[serde(untagged)]
     Other(String),

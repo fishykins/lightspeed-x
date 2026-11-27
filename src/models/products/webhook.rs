@@ -6,6 +6,7 @@ use uuid::Uuid;
 pub struct WebhookProduct {
     pub active: bool,
 
+    #[serde(default, deserialize_with = "crate::models::common::deserialize_optional_decimal")]
     pub attributed_cost: Option<Decimal>,
 
     pub base_name: String,
@@ -44,6 +45,7 @@ pub struct WebhookProduct {
 
     pub supplier: Option<WebhookSupplier>,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub supply_price: Decimal,
 
     pub taxes: Vec<WebhookProductTax>,
@@ -69,8 +71,10 @@ pub struct WebhookCategory {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WebhookInventory {
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub attributed_cost: Decimal,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub count: Decimal,
 
     pub id: Uuid,
@@ -79,8 +83,10 @@ pub struct WebhookInventory {
 
     pub product_id: Uuid,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub reorder_point: Decimal,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub restock_level: Decimal,
 }
 
@@ -92,10 +98,13 @@ pub struct WebhookPriceBookEntry {
 
     pub id: Uuid,
 
+    #[serde(default, deserialize_with = "crate::models::common::deserialize_optional_decimal")]
     pub max_units: Option<Decimal>,
 
+    #[serde(default, deserialize_with = "crate::models::common::deserialize_optional_decimal")]
     pub min_units: Option<Decimal>,
 
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub price: Decimal,
 
     pub product_id: Uuid,

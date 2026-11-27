@@ -5,6 +5,7 @@ use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Customer {
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub balance: Decimal,
     pub company_name: Option<String>,
 
@@ -31,10 +32,12 @@ pub struct Customer {
 
     pub id: Uuid,
     pub last_name: Option<String>,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub loyalty_balance: Decimal,
     pub mobile: Option<String>,
     pub name: String,
     pub note: Option<String>,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub on_account_limit: Decimal,
     pub phone: Option<String>,
 
@@ -61,5 +64,6 @@ pub struct Customer {
 
     pub version: u64,
     pub website: Option<String>,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub year_to_date: Decimal,
 }

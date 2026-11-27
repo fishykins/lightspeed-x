@@ -1,3 +1,4 @@
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
 use crate::models::sales::{Customization, Pricing, Promotion, TaxComponent};
@@ -6,7 +7,11 @@ use crate::models::sales::{Customization, Pricing, Promotion, TaxComponent};
 pub struct LineItem {
     pub id: String,
 
-    pub quantity: Option<f64>,
+    #[serde(
+        default,
+        deserialize_with = "crate::models::common::deserialize_optional_decimal"
+    )]
+    pub quantity: Option<Decimal>,
 
     pub status: Option<String>,
 

@@ -1,17 +1,26 @@
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Pricing {
-    pub cost: f64,
-    pub cost_total: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub cost: Decimal,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub cost_total: Decimal,
 
-    pub discount: f64,
-    pub discount_total: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub discount: Decimal,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub discount_total: Decimal,
 
-    pub loyalty_amount: f64,
-    pub loyalty_amount_total: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub loyalty_amount: Decimal,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub loyalty_amount_total: Decimal,
 
-    pub price: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub price: Decimal,
 
-    pub total: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub total: Decimal,
 }

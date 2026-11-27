@@ -1,4 +1,5 @@
 use lightspeed_x::{LsResult, auth::Config, http::LightspeedClient, models::sales::SaleState};
+use rust_decimal::Decimal;
 
 #[tokio::main]
 async fn main() -> LsResult<()> {
@@ -40,19 +41,17 @@ async fn main() -> LsResult<()> {
     //let json = tokio::fs::read_to_string("cache/api/sales.json").await?;
     //let sales_result: ListResponse<Sale> = serde_json::from_str(&json)?;
 
-    let mut total = 0.0;
-    let mut closed = 0.0;
-    let mut open = 0.0;
-    let mut completed = 0.0;
+    let mut total = Decimal::ZERO;
+    let mut closed = Decimal::ZERO;
+    let mut open = Decimal::ZERO;
 
     for sale in sales_result.data.iter() {
         if let Some(totals) = &sale.totals {
             let x = totals.price_incl_tax;
             total += x;
             match sale.state {
-                SaleState::Open => open += x,
-                SaleState::Closed => closed += x,
-                SaleState::Completed => completed += x,
+                SaleState::OnAccount => open += x,
+                SaleState::Closed | SaleState::OnAccountClosed => closed += x,
                 _ => total += -x,
             }
         }
@@ -61,7 +60,6 @@ async fn main() -> LsResult<()> {
     println!("Total sales: £{:.2}", total);
     println!("Closed sales: £{:.2}", closed);
     println!("Open sales: £{:.2}", open);
-    println!("Completed sales: £{:.2}", completed);
 
     sales_result.save_to_file("cache/sales.json").await?;
 

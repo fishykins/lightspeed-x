@@ -1,11 +1,13 @@
 use chrono::{DateTime, Utc};
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Payment {
     pub id: String,
 
-    pub amount: f64,
+    #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
+    pub amount: Decimal,
 
     pub date: DateTime<Utc>,
 
