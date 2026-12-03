@@ -39,7 +39,8 @@ where
 
     while response_len == page_size && calls > 0 {
         println!(
-            "Getting additional page of products after {}...",
+            "Getting additional page of {} after {}...",
+            request_string,
             response.version.max.to_string()
         );
         let request = Request::get(request_string)

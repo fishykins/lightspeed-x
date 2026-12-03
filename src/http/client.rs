@@ -83,8 +83,6 @@ impl LightspeedClientInner {
 
         let url = format!("{}{}", self.auth.base_url(), request.endpoint);
 
-        //println!("{} {}/{:?}", request.method, url, request.query);
-
         let call = self
             .http
             .request(request.method.clone(), url)
@@ -94,9 +92,15 @@ impl LightspeedClientInner {
 
         let response = call.send().await?;
 
-        println!("{:?}", &response);
+        let body = response.text().await?;
 
-        let value: T = serde_json::from_str(&response.text().await?)?;
+        // Print the API payload as formatted JSON before decoding it into our
+        // response structs. This makes it easier to spot fields that are
+        // missing or shaped differently than expected.
+        //let json: serde_json::Value = serde_json::from_str(&body)?;
+        //println!("{}", serde_json::to_string_pretty(&json)?);
+
+        let value: T = serde_json::from_str(&body)?;
 
         Ok(value)
     }
