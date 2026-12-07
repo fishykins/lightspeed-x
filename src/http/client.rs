@@ -91,6 +91,7 @@ impl LightspeedClientInner {
             .header("accept", "application/json");
 
         let response = call.send().await?;
+        let status = response.status();
 
         let body = response.text().await?;
 
@@ -100,7 +101,18 @@ impl LightspeedClientInner {
         //let json: serde_json::Value = serde_json::from_str(&body)?;
         //println!("{}", serde_json::to_string_pretty(&json)?);
 
-        let value: T = serde_json::from_str(&body)?;
+        let mut deserializer = serde_json::Deserializer::from_str(&body);
+        let value: T = serde_path_to_error::deserialize(&mut deserializer).map_err(|error| {
+            let path = error.path().to_string();
+            let path = if path.is_empty() { "$".to_string() } else { path };
+            crate::LsError::JsonResponse {
+                method: request.method.to_string(),
+                endpoint: request.endpoint,
+                status,
+                path,
+                source: error.into_inner(),
+            }
+        })?;
 
         Ok(value)
     }

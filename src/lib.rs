@@ -21,6 +21,18 @@ pub enum LsError {
     #[error("JSON error: {0}")]
     Json(#[from] serde_json::Error),
 
+    #[error(
+        "Failed to parse JSON response for {method} {endpoint} (HTTP {status}) at {path}: {source}"
+    )]
+    JsonResponse {
+        method: String,
+        endpoint: String,
+        status: reqwest::StatusCode,
+        path: String,
+        #[source]
+        source: serde_json::Error,
+    },
+
     #[error("Failed to decode webhook form: {0}")]
     Form(#[from] serde_urlencoded::de::Error),
 

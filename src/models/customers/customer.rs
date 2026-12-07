@@ -35,7 +35,7 @@ pub struct Customer {
     #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub loyalty_balance: Decimal,
     pub mobile: Option<String>,
-    pub name: String,
+    pub name: Option<String>,
     pub note: Option<String>,
     #[serde(deserialize_with = "crate::models::common::deserialize_decimal")]
     pub on_account_limit: Decimal,

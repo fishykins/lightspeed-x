@@ -37,11 +37,11 @@ pub struct PaymentMetadata {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PaymentSource {
-    pub id: String,
+    pub id: Option<String>,
 
-    pub outlet_id: String,
+    pub outlet_id: Option<String>,
 
-    pub register_id: String,
+    pub register_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
