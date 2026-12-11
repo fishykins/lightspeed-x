@@ -29,9 +29,12 @@ pub fn deserialize_optional_decimal<'de, D>(deserializer: D) -> Result<Option<De
 where
     D: Deserializer<'de>,
 {
-    Option::<DecimalInput>::deserialize(deserializer)?
-        .map(|value| parse_decimal(&value.as_str()).map_err(D::Error::custom))
-        .transpose()
+    match Option::<DecimalInput>::deserialize(deserializer)? {
+        None | Some(DecimalInput::Null) => Ok(None),
+        Some(value) => parse_decimal(&value.as_str())
+            .map(Some)
+            .map_err(D::Error::custom),
+    }
 }
 
 #[derive(Deserialize)]
@@ -39,6 +42,7 @@ where
 enum DecimalInput {
     Number(serde_json::Number),
     String(String),
+    Null,
 }
 
 impl DecimalInput {
@@ -46,6 +50,7 @@ impl DecimalInput {
         match self {
             Self::Number(number) => number.to_string(),
             Self::String(value) => value.clone(),
+            Self::Null => "0".to_owned(),
         }
     }
 }

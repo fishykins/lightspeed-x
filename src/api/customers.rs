@@ -3,8 +3,8 @@ use uuid::Uuid;
 use crate::{
     LsResult,
     api::get_listed_item,
-    http::LightspeedClientInner,
-    models::{common::ListResponse, customers::Customer},
+    http::{LightspeedClientInner, Request},
+    models::{common::{ListResponse, ObjectResponse}, customers::Customer},
 };
 use std::sync::Arc;
 
@@ -16,6 +16,12 @@ pub struct Customers {
 }
 
 impl Customers {
+    /// Gets a single customer by its UUID.
+    pub async fn get(&self, uuid: Uuid) -> LsResult<ObjectResponse<Customer>> {
+        let request = Request::get(format!("customers/{uuid}"));
+        self.client.request(request).await
+    }
+
     pub async fn get_all(&self) -> LsResult<ListResponse<Customer>> {
         get_listed_item(self.client.clone(), "customers", PAGE_SIZE, MAX_CALLS).await
     }

@@ -113,7 +113,7 @@ pub struct SaleSource {
     pub author: Option<IdReference>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum SaleState {
     #[serde(rename = "closed")]
     Closed,
