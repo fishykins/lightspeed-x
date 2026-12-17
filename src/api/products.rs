@@ -6,7 +6,7 @@ use crate::{
     http::{LightspeedClientInner, Request},
     models::{
         common::{ListResponse, ObjectResponse},
-        products::Product,
+        products::{Product, Tag},
     },
 };
 use std::sync::Arc;
@@ -22,6 +22,15 @@ impl Products {
     pub async fn get(&self, uuid: &str) -> LsResult<ObjectResponse<Product>> {
         let request = Request::get(format!("products/{}", uuid));
         self.client.request(request).await
+    }
+
+    pub async fn get_tag(&self, uuid: &str) -> LsResult<ObjectResponse<Tag>> {
+        let request = Request::get(format!("tags/{}", uuid));
+        self.client.request(request).await
+    }
+
+    pub async fn get_tags(&self) -> LsResult<ListResponse<Tag>> {
+        get_listed_item(self.client.clone(), "tags", PAGE_SIZE, MAX_CALLS).await
     }
 
     pub async fn get_all(&self) -> LsResult<ListResponse<Product>> {
