@@ -53,6 +53,15 @@ pub struct Product {
     pub updated_at: DateTime<Utc>,
     pub version: u64,
 
+    // Dimensions
+    pub length: Option<f64>,
+    pub height: Option<f64>,
+    pub width: Option<f64>,
+    pub dimensions_unit: Option<String>,
+
+    pub weight: Option<f64>,
+    pub weight_unit: Option<String>,
+
     // Relationships
     pub brand: Option<Brand>,
     pub supplier: Option<Supplier>,

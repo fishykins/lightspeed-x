@@ -62,6 +62,12 @@ impl From<WebhookProduct> for Product {
             version: p.version,
             brand,
             supplier,
+            dimensions_unit: None,
+            width: None,
+            length: None,
+            height: None,
+            weight: None,
+            weight_unit: None,
             categories: p
                 .categories
                 .into_iter()
