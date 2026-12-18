@@ -10,6 +10,7 @@ pub struct Product {
     pub id: Uuid,
     pub sku: String,
     pub handle: String,
+    pub variant_parent_id: Option<Uuid>,
 
     // Names
     pub name: String,

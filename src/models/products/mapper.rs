@@ -34,6 +34,7 @@ impl From<WebhookProduct> for Product {
             id: p.id,
             sku: p.sku,
             handle: p.handle,
+            variant_parent_id: p.variant_parent_id,
             name: p.name.clone(),
             variant_name: p.name,
             active: p.active,
