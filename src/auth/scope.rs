@@ -20,6 +20,9 @@ pub enum Scope {
     SalesRead,
     SalesWrite,
 
+    FulfillmentsRead,
+    FulfillmentsWrite,
+
     InventoryRead,
     InventoryWrite,
 
@@ -45,6 +48,9 @@ impl fmt::Display for Scope {
 
             Scope::SalesRead => "sales:read",
             Scope::SalesWrite => "sales:write",
+
+            Scope::FulfillmentsRead => "fulfillments:read",
+            Scope::FulfillmentsWrite => "fulfillments:write",
 
             Scope::InventoryRead => "inventory:read",
             Scope::InventoryWrite => "inventory:write",
@@ -96,6 +102,9 @@ impl FromStr for Scope {
 
             "payments:read" => Ok(Self::PaymentsRead),
             "payments:write" => Ok(Self::PaymentsWrite),
+
+            "fulfillments:read" => Ok(Self::FulfillmentsRead),
+            "fulfillments:write" => Ok(Self::FulfillmentsWrite),
 
             "webhooks" => Ok(Self::Webhooks),
 

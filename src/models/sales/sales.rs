@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::models::{
     common::IdReference,
@@ -47,6 +47,7 @@ pub struct Sale {
 
     pub totals: Option<SaleTotals>,
 
+    #[serde(deserialize_with = "opt_string_or_sale_source")]
     pub source: Option<SaleSource>,
 
     #[serde(rename = "return")]
@@ -150,4 +151,29 @@ pub enum SaleState {
 
     #[serde(untagged)]
     Other(String),
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum SaleSourceRepr {
+    Short(String),
+    Full(SaleSource),
+}
+
+fn opt_string_or_sale_source<'de, D>(deserializer: D) -> Result<Option<SaleSource>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let repr = Option::<SaleSourceRepr>::deserialize(deserializer)?;
+
+    Ok(repr.map(|repr| match repr {
+        SaleSourceRepr::Full(source) => source,
+        SaleSourceRepr::Short(source_type) => SaleSource {
+            id: None,
+            outlet_id: None,
+            register_id: None,
+            source_type,
+            author: None,
+        },
+    }))
 }

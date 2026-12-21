@@ -4,7 +4,10 @@ use crate::{
     LsResult,
     api::get_listed_item,
     http::{LightspeedClientInner, Request},
-    models::{common::{ListResponse, ObjectResponse}, customers::Customer},
+    models::{
+        common::{ListResponse, ObjectResponse},
+        customers::Customer,
+    },
 };
 use std::sync::Arc;
 

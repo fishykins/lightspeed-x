@@ -5,6 +5,7 @@ mod groups;
 mod payload;
 mod products;
 mod sales;
+mod search;
 
 use std::sync::Arc;
 
@@ -13,7 +14,8 @@ pub use customers::Customers;
 pub use groups::Groups;
 pub use payload::Payload;
 pub use products::Products;
-pub use sales::Sales;
+pub use sales::{Sales, SalesSearch};
+pub use search::SearchResponse;
 use serde::de::DeserializeOwned;
 
 use crate::{
