@@ -43,11 +43,11 @@ where
         println!(
             "Getting additional page of {} after {}...",
             request_string,
-            response.version.max.to_string()
+            response.version.max().to_string()
         );
         let request = Request::get(request_string)
             .with_query("page_size", page_size.to_string())
-            .with_query("after", response.version.max.to_string());
+            .with_query("after", response.version.max().to_string());
 
         let next: ListResponse<T> = client.request(request.clone()).await?;
 

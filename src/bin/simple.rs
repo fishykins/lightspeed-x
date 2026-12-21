@@ -1,5 +1,4 @@
-use lightspeed_x::{LsResult, auth::Config, http::LightspeedClient, models::sales::SaleState};
-use rust_decimal::Decimal;
+use lightspeed_x::{LsResult, auth::Config, http::LightspeedClient};
 
 #[tokio::main]
 async fn main() -> LsResult<()> {
@@ -8,60 +7,26 @@ async fn main() -> LsResult<()> {
         .await
         .expect("no client :(");
 
-    /*
-    let products = client
-        .products()
-        .get_all()
-        .await
-        .expect("failed to get product"); w
+    let results = client.sales().get_open_sales().await?;
 
-    for product in products.data {
-        println!("{:?} -{:?}", product.name, product.sku);
-        tokio::fs::write(
-            format!("cache/products/{}.json", product.id),
-            serde_json::to_string_pretty(&product).expect("failed serdify json to string pretty"),
-        )
-        .await
-        .expect("I dont know but it went wrong");
+    let handles: Vec<_> = results
+        .into_iter()
+        .map(|r| {
+            let client = client.clone();
+            tokio::spawn(async move {
+                let sale = client.sales().get(r).await?;
+                println!(
+                    "Sale {}, customer {:?}",
+                    sale.data.id, sale.data.customer_id
+                );
+                Ok::<(), lightspeed_x::LsError>(())
+            })
+        })
+        .collect();
+
+    for handle in handles {
+        _ = handle.await.expect("goober");
     }
-
-    let product_result = client
-        .products()
-        .get("2cb8d5cd-01f8-4096-9cf8-3d35105a34bb")
-        .await?;
-
-    let product = product_result.data;
-
-    println!("{}: {:?}", product.sku, product.handle);
-
-    */
-
-    let sales_result = client.sales().get_all().await?;
-
-    //let json = tokio::fs::read_to_string("cache/api/sales.json").await?;
-    //let sales_result: ListResponse<Sale> = serde_json::from_str(&json)?;
-
-    let mut total = Decimal::ZERO;
-    let mut closed = Decimal::ZERO;
-    let mut open = Decimal::ZERO;
-
-    for sale in sales_result.data.iter() {
-        if let Some(totals) = &sale.totals {
-            let x = totals.price_incl_tax;
-            total += x;
-            match sale.state {
-                SaleState::OnAccount => open += x,
-                SaleState::Closed | SaleState::OnAccountClosed => closed += x,
-                _ => total += -x,
-            }
-        }
-    }
-
-    println!("Total sales: £{:.2}", total);
-    println!("Closed sales: £{:.2}", closed);
-    println!("Open sales: £{:.2}", open);
-
-    sales_result.save_to_file("cache/sales.json").await?;
 
     Ok(())
 }

@@ -1,22 +1,9 @@
 use lightspeed_x::auth::{
-    AuthorizationCallback, AuthorizationRequest, Config, LocalCallbackServer, OAuthClient, Scope,
-    Tokens,
+    AuthorizationCallback, AuthorizationRequest, Config, LocalCallbackServer, OAuthClient, Tokens,
 };
 
 async fn make_auth_request(config: &Config, path: &str) -> AuthorizationCallback {
-    let auth_request = AuthorizationRequest::new(
-        "testymctest",
-        vec![
-            Scope::SalesRead,
-            Scope::SalesWrite,
-            Scope::ProductsRead,
-            Scope::ProductsWrite,
-            Scope::CustomersRead,
-            Scope::CustomersWrite,
-            Scope::InventoryRead,
-            Scope::InventoryWrite,
-        ],
-    );
+    let auth_request = AuthorizationRequest::new("milamilamila").with_sudo();
 
     let url = auth_request.url(&config);
     println!("Url: {url}");

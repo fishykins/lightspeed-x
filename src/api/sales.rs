@@ -20,19 +20,19 @@ pub struct Sales {
 }
 
 impl Sales {
-    pub async fn get(&self, uuid: &str) -> LsResult<ObjectResponse<Sale>> {
+    pub async fn get(&self, uuid: Uuid) -> LsResult<ObjectResponse<Sale>> {
         let request = Request::get(format!("sales/{}", uuid));
         self.client.request(request).await
     }
 
-    pub async fn get_all(&self) -> LsResult<ListResponse<Sale>> {
+    pub async fn get_all(&self) -> LsResult<ListResponse<Uuid>> {
         get_listed_item(self.client.clone(), "sales", PAGE_SIZE, MAX_CALLS).await
     }
 
     /// Search sales using Lightspeed's cross-resource search endpoint.
     ///
     /// Results are paged with `offset` and `page_size` (up to 1000 per call).
-    pub async fn search(&self, query: &SalesSearch) -> LsResult<SearchResponse<Sale>> {
+    pub async fn search(&self, query: &SalesSearch) -> LsResult<SearchResponse<Uuid>> {
         let mut request = Request::get("search").with_query("type", "sales");
         macro_rules! add_query {
             ($key:literal, $value:expr) => {
@@ -55,7 +55,9 @@ impl Sales {
         add_query!("order_direction", query.order_direction);
         add_query!("offset", query.offset);
         add_query!("page_size", query.page_size);
-        add_query!("include_related", query.include_related);
+
+        // Return only the Uuid.
+        add_query!("include_related", Some(false));
 
         if let Some(value) = &query.date_from {
             request = request.with_query(
@@ -94,7 +96,7 @@ impl Sales {
     }
 
     /// Gets all sales in an open workflow state.
-    pub async fn get_open_sales(&self) -> LsResult<Vec<Sale>> {
+    pub async fn get_open_sales(&self) -> LsResult<Vec<Uuid>> {
         self.search_all(SalesSearch {
             state: vec![
                 crate::models::sales::SaleState::Pending,
@@ -109,7 +111,7 @@ impl Sales {
 
     /// Gets all sales whose sale date falls in the most recent occurrence of the month.
     /// `month` must be in the range 1 through 12. Pass `year` to select a specific year.
-    pub async fn get_sales_for_month(&self, month: u32, year: Option<i32>) -> LsResult<Vec<Sale>> {
+    pub async fn get_sales_for_month(&self, month: u32, year: Option<i32>) -> LsResult<Vec<Uuid>> {
         if !(1..=12).contains(&month) {
             return Err(crate::LsError::Other(format!(
                 "month must be between 1 and 12, got {month}"
@@ -147,7 +149,7 @@ impl Sales {
     }
 
     /// Gets all sales currently awaiting dispatch.
-    pub async fn get_sales_awaiting_dispatch(&self) -> LsResult<Vec<Sale>> {
+    pub async fn get_sales_awaiting_dispatch(&self) -> LsResult<Vec<Uuid>> {
         self.search_all(SalesSearch {
             state: vec![crate::models::sales::SaleState::AwaitingDispatch],
             ..SalesSearch::default()
@@ -156,7 +158,7 @@ impl Sales {
     }
 
     /// Gets the most recent `count` sales, ordered by sale date descending.
-    pub async fn get_last_sales(&self, count: usize) -> LsResult<Vec<Sale>> {
+    pub async fn get_last_sales(&self, count: usize) -> LsResult<Vec<Uuid>> {
         if count == 0 {
             return Ok(Vec::new());
         }
@@ -180,7 +182,7 @@ impl Sales {
         Ok(sales)
     }
 
-    async fn search_all(&self, mut query: SalesSearch) -> LsResult<Vec<Sale>> {
+    async fn search_all(&self, mut query: SalesSearch) -> LsResult<Vec<Uuid>> {
         let mut sales = Vec::new();
         let mut offset = 0;
         loop {
@@ -220,5 +222,6 @@ pub struct SalesSearch {
     pub order_direction: Option<String>,
     pub offset: Option<usize>,
     pub page_size: Option<usize>,
+    /// Currently enforced to false.
     pub include_related: Option<bool>,
 }

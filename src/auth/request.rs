@@ -10,10 +10,24 @@ pub struct AuthorizationRequest {
 }
 
 impl AuthorizationRequest {
-    pub fn new(state: impl Into<String>, scopes: Vec<Scope>) -> Self {
+    pub fn new(state: impl Into<String>) -> Self {
         Self {
             state: state.into(),
+            scopes: Vec::new(),
+        }
+    }
+
+    pub fn with_scopes(self, scopes: Vec<Scope>) -> Self {
+        Self {
+            state: self.state,
             scopes,
+        }
+    }
+
+    pub fn with_sudo(self) -> Self {
+        Self {
+            state: self.state,
+            scopes: Scope::all(),
         }
     }
 

@@ -80,6 +80,27 @@ impl Scope {
             .filter_map(|scope| scope.parse().ok())
             .collect()
     }
+
+    pub fn all() -> Vec<Self> {
+        vec![
+            Self::AuditRead,
+            Self::ProductsRead,
+            Self::ProductsWrite,
+            Self::ProductsReadPriceBooks,
+            Self::ProductsWritePriceBooks,
+            Self::CustomersRead,
+            Self::CustomersWrite,
+            Self::SalesRead,
+            Self::SalesWrite,
+            Self::FulfillmentsRead,
+            Self::FulfillmentsWrite,
+            Self::InventoryRead,
+            Self::InventoryWrite,
+            Self::PaymentsRead,
+            Self::PaymentsWrite,
+            Self::Webhooks,
+        ]
+    }
 }
 
 impl FromStr for Scope {
