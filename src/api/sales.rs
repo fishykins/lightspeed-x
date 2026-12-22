@@ -149,8 +149,8 @@ impl Sales {
     }
 
     /// Gets all sales in an open workflow state.
-    pub async fn get_open_sale_ids(&self) -> LsResult<Vec<Uuid>> {
-        self.search_all_ids(SalesQuery {
+    pub async fn get_open_sales(&self) -> LsResult<Vec<Sale>> {
+        self.search_all(SalesQuery {
             state: vec![
                 crate::models::sales::SaleState::Pending,
                 crate::models::sales::SaleState::OnAccount,

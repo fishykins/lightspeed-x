@@ -17,6 +17,7 @@ pub use products::Products;
 pub use sales::{Sales, SalesQuery};
 pub use search::SearchResponse;
 use serde::de::DeserializeOwned;
+use tracing::{trace, warn};
 
 use crate::{
     LsResult,
@@ -40,7 +41,7 @@ where
     let mut response_len = response.data.len();
 
     while response_len == page_size && calls > 0 {
-        println!(
+        trace!(
             "Getting additional page of {} after {}...",
             request_string,
             response.version.max().to_string()
@@ -62,7 +63,9 @@ where
     }
 
     if calls == 0 {
-        println!("Not enough api calls allowed- consider upping MAX_CALLS const")
+        warn!(
+            "Maximum number of page fetches has been reached- consider upping api_calls_max (set at {api_calls_max})."
+        )
     }
 
     Ok(response)
