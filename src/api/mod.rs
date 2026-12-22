@@ -1,6 +1,7 @@
 mod brands;
 mod contact;
 mod customers;
+mod fulfillments;
 mod groups;
 mod payload;
 mod products;
@@ -11,6 +12,7 @@ use std::sync::Arc;
 
 pub use brands::Brands;
 pub use customers::Customers;
+pub use fulfillments::Fulfillments;
 pub use groups::Groups;
 pub use payload::Payload;
 pub use products::Products;

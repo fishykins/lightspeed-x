@@ -18,6 +18,15 @@ async fn main() -> LsResult<()> {
         println!("Sale {} - Customer {:?}", r.id, r.customer_id);
     }
 
+    println!("======================");
+
+    let open_fulfillments = client.fulfillments().get_open().await?;
+
+    for f in open_fulfillments {
+        println!("{:?}", f);
+        println!("--------------------");
+    }
+
     /*
         let handles: Vec<_> = results
             .into_iter()

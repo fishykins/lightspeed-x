@@ -3,7 +3,7 @@ use std::{path::Path, sync::Arc};
 
 use crate::{
     LsResult,
-    api::{Customers, Groups, Products, Sales},
+    api::{Customers, Fulfillments, Groups, Products, Sales},
     auth::{Config, Tokens},
     http::Authenticator,
 };
@@ -69,6 +69,12 @@ impl LightspeedClient {
 
     pub fn customers(&self) -> Customers {
         Customers {
+            client: self.inner.clone(),
+        }
+    }
+
+    pub fn fulfillments(&self) -> Fulfillments {
+        Fulfillments {
             client: self.inner.clone(),
         }
     }
