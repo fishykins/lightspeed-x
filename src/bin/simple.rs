@@ -1,4 +1,4 @@
-use lightspeed_x::{LsResult, auth::Config, http::LightspeedClient};
+use lightspeed_x::{LsResult, api::SalesQuery, auth::Config, http::LightspeedClient};
 
 #[tokio::main]
 async fn main() -> LsResult<()> {
@@ -7,26 +7,34 @@ async fn main() -> LsResult<()> {
         .await
         .expect("no client :(");
 
-    let results = client.sales().get_open_sales().await?;
+    let query = SalesQuery {
+        invoice_number: Some("1813".to_string()),
+        ..Default::default()
+    };
 
-    let handles: Vec<_> = results
-        .into_iter()
-        .map(|r| {
-            let client = client.clone();
-            tokio::spawn(async move {
-                let sale = client.sales().get(r).await?;
-                println!(
-                    "Sale {}, customer {:?}",
-                    sale.data.id, sale.data.customer_id
-                );
-                Ok::<(), lightspeed_x::LsError>(())
-            })
-        })
-        .collect();
+    let results = client.sales().search_all(query).await?;
 
-    for handle in handles {
-        _ = handle.await.expect("goober");
+    for r in results {
+        println!("Sale {} - Customer {:?}", r.id, r.customer_id);
     }
+
+    /*
+        let handles: Vec<_> = results
+            .into_iter()
+            .map(|r| {
+                let client = client.clone();
+                tokio::spawn(async move {
+                    let sale = client.sales().get(r).await?;
+                    println!("Sale {}, customer {:?}", sale.id, sale.customer_id);
+                    Ok::<(), lightspeed_x::LsError>(())
+                })
+            })
+            .collect();
+
+        for handle in handles {
+            _ = handle.await.expect("goober");
+        }
+    */
 
     Ok(())
 }

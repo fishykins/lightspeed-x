@@ -5,6 +5,7 @@ mod payment;
 mod pricing;
 mod promotion;
 mod sales;
+mod search;
 mod tax;
 mod webhook;
 
@@ -15,5 +16,6 @@ pub use payment::Payment;
 pub use pricing::Pricing;
 pub use promotion::Promotion;
 pub use sales::*;
+pub use search::SearchSale;
 pub use tax::{Tax, TaxComponent, TaxSummary};
 pub use webhook::WebhookSale;

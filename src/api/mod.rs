@@ -14,7 +14,7 @@ pub use customers::Customers;
 pub use groups::Groups;
 pub use payload::Payload;
 pub use products::Products;
-pub use sales::{Sales, SalesSearch};
+pub use sales::{Sales, SalesQuery};
 pub use search::SearchResponse;
 use serde::de::DeserializeOwned;
 

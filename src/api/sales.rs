@@ -4,11 +4,12 @@ use crate::{
     http::{LightspeedClientInner, Request},
     models::{
         common::{ListResponse, ObjectResponse},
-        sales::Sale,
+        sales::{Sale, SearchSale},
     },
 };
 use chrono::{DateTime, Datelike, SecondsFormat, TimeZone, Utc};
 use rust_decimal::Decimal;
+use serde::de::DeserializeOwned;
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -20,19 +21,27 @@ pub struct Sales {
 }
 
 impl Sales {
-    pub async fn get(&self, uuid: Uuid) -> LsResult<ObjectResponse<Sale>> {
+    pub async fn get(&self, uuid: Uuid) -> LsResult<Sale> {
         let request = Request::get(format!("sales/{}", uuid));
-        self.client.request(request).await
+        let result: ObjectResponse<Sale> = self.client.request(request).await?;
+        Ok(result.data)
     }
 
-    pub async fn get_all(&self) -> LsResult<ListResponse<Uuid>> {
-        get_listed_item(self.client.clone(), "sales", PAGE_SIZE, MAX_CALLS).await
+    pub async fn get_all(&self) -> LsResult<Vec<Sale>> {
+        let result: ListResponse<Sale> =
+            get_listed_item(self.client.clone(), "sales", PAGE_SIZE, MAX_CALLS).await?;
+        Ok(result.data)
     }
 
-    /// Search sales using Lightspeed's cross-resource search endpoint.
-    ///
-    /// Results are paged with `offset` and `page_size` (up to 1000 per call).
-    pub async fn search(&self, query: &SalesSearch) -> LsResult<SearchResponse<Uuid>> {
+    /// Depending on get_data, this will either return a Uuid or a Sale.
+    async fn search_agnostic<T>(
+        &self,
+        query: &SalesQuery,
+        get_data: bool,
+    ) -> LsResult<SearchResponse<T>>
+    where
+        T: DeserializeOwned,
+    {
         let mut request = Request::get("search").with_query("type", "sales");
         macro_rules! add_query {
             ($key:literal, $value:expr) => {
@@ -57,7 +66,7 @@ impl Sales {
         add_query!("page_size", query.page_size);
 
         // Return only the Uuid.
-        add_query!("include_related", Some(false));
+        add_query!("include_related", Some(get_data));
 
         if let Some(value) = &query.date_from {
             request = request.with_query(
@@ -95,23 +104,71 @@ impl Sales {
         self.client.request(request).await
     }
 
+    /// Calls the api once and returns the raw search data.
+    pub async fn search(&self, query: &SalesQuery) -> LsResult<SearchResponse<SearchSale>> {
+        self.search_agnostic(query, true).await
+    }
+
+    /// Calls the api once and returns the raw search data.
+    pub async fn search_ids(&self, query: &SalesQuery) -> LsResult<SearchResponse<Uuid>> {
+        self.search_agnostic(query, false).await
+    }
+
+    /// Multi-page search function that absorbs the search data and returns a clean vec.
+    pub async fn search_all(&self, mut query: SalesQuery) -> LsResult<Vec<Sale>> {
+        let mut sales = Vec::new();
+        let mut offset = 0;
+        loop {
+            query.offset = Some(offset);
+            query.page_size = Some(PAGE_SIZE);
+            let page: SearchResponse<SearchSale> = self.search(&query).await?;
+            let received = page.data.len();
+            sales.extend(page.data);
+            if received < PAGE_SIZE || offset > 10000 {
+                return Ok(sales.into_iter().map(|s| s.into()).collect());
+            }
+            offset += received;
+        }
+    }
+
+    /// Multi-page search function that absorbs the search data and returns a clean vec.
+    pub async fn search_all_ids(&self, mut query: SalesQuery) -> LsResult<Vec<Uuid>> {
+        let mut sales = Vec::new();
+        let mut offset = 0;
+        loop {
+            query.offset = Some(offset);
+            query.page_size = Some(PAGE_SIZE);
+            let page: SearchResponse<Uuid> = self.search_ids(&query).await?;
+            let received = page.data.len();
+            sales.extend(page.data);
+            if received < PAGE_SIZE || offset > 10000 {
+                return Ok(sales);
+            }
+            offset += received;
+        }
+    }
+
     /// Gets all sales in an open workflow state.
-    pub async fn get_open_sales(&self) -> LsResult<Vec<Uuid>> {
-        self.search_all(SalesSearch {
+    pub async fn get_open_sale_ids(&self) -> LsResult<Vec<Uuid>> {
+        self.search_all_ids(SalesQuery {
             state: vec![
                 crate::models::sales::SaleState::Pending,
                 crate::models::sales::SaleState::OnAccount,
                 crate::models::sales::SaleState::AwaitingDispatch,
                 crate::models::sales::SaleState::AwaitingPickup,
             ],
-            ..SalesSearch::default()
+            ..SalesQuery::default()
         })
         .await
     }
 
     /// Gets all sales whose sale date falls in the most recent occurrence of the month.
     /// `month` must be in the range 1 through 12. Pass `year` to select a specific year.
-    pub async fn get_sales_for_month(&self, month: u32, year: Option<i32>) -> LsResult<Vec<Uuid>> {
+    pub async fn get_sale_ids_for_month(
+        &self,
+        month: u32,
+        year: Option<i32>,
+    ) -> LsResult<Vec<Uuid>> {
         if !(1..=12).contains(&month) {
             return Err(crate::LsError::Other(format!(
                 "month must be between 1 and 12, got {month}"
@@ -140,39 +197,39 @@ impl Sales {
             .single()
             .expect("valid first day of next month");
 
-        self.search_all(SalesSearch {
+        self.search_all_ids(SalesQuery {
             date_from: Some(from),
             date_to: Some(to),
-            ..SalesSearch::default()
+            ..SalesQuery::default()
         })
         .await
     }
 
     /// Gets all sales currently awaiting dispatch.
-    pub async fn get_sales_awaiting_dispatch(&self) -> LsResult<Vec<Uuid>> {
-        self.search_all(SalesSearch {
+    pub async fn get_sale_ids_awaiting_dispatch(&self) -> LsResult<Vec<Uuid>> {
+        self.search_all_ids(SalesQuery {
             state: vec![crate::models::sales::SaleState::AwaitingDispatch],
-            ..SalesSearch::default()
+            ..SalesQuery::default()
         })
         .await
     }
 
     /// Gets the most recent `count` sales, ordered by sale date descending.
-    pub async fn get_last_sales(&self, count: usize) -> LsResult<Vec<Uuid>> {
+    pub async fn get_last_sale_ids(&self, count: usize) -> LsResult<Vec<Uuid>> {
         if count == 0 {
             return Ok(Vec::new());
         }
-        let mut query = SalesSearch {
+        let mut query = SalesQuery {
             order_by: Some("date".to_owned()),
             order_direction: Some("desc".to_owned()),
-            ..SalesSearch::default()
+            ..SalesQuery::default()
         };
         let mut sales = Vec::with_capacity(count.min(PAGE_SIZE));
         while sales.len() < count {
             let page_size = (count - sales.len()).min(PAGE_SIZE);
             query.offset = Some(sales.len());
             query.page_size = Some(page_size);
-            let page = self.search(&query).await?;
+            let page = self.search_ids(&query).await?;
             let received = page.data.len();
             sales.extend(page.data);
             if received < page_size {
@@ -181,27 +238,12 @@ impl Sales {
         }
         Ok(sales)
     }
-
-    async fn search_all(&self, mut query: SalesSearch) -> LsResult<Vec<Uuid>> {
-        let mut sales = Vec::new();
-        let mut offset = 0;
-        loop {
-            query.offset = Some(offset);
-            query.page_size = Some(PAGE_SIZE);
-            let page = self.search(&query).await?;
-            let received = page.data.len();
-            sales.extend(page.data);
-            if received < PAGE_SIZE {
-                return Ok(sales);
-            }
-            offset += received;
-        }
-    }
 }
 
 /// Filters and pagination options accepted by the sales search endpoint.
+/// The raw field include_related is not exposed as it changes the payload.
 #[derive(Debug, Clone, Default)]
-pub struct SalesSearch {
+pub struct SalesQuery {
     pub date_from: Option<DateTime<Utc>>,
     pub date_to: Option<DateTime<Utc>>,
     pub time_from: Option<String>,
@@ -222,6 +264,4 @@ pub struct SalesSearch {
     pub order_direction: Option<String>,
     pub offset: Option<usize>,
     pub page_size: Option<usize>,
-    /// Currently enforced to false.
-    pub include_related: Option<bool>,
 }
