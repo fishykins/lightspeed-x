@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::{
     LsResult,
-    api::get_listed_item,
+    api::{Payload, get_listed_item},
     http::{LightspeedClientInner, Request},
     models::{
         common::{ListResponse, ObjectResponse},
@@ -28,11 +28,25 @@ pub struct Fulfillments {
     pub(crate) client: Arc<LightspeedClientInner>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Fulfilled {
+    id: String,
+    version: i32,
+}
+
 impl Fulfillments {
     /// Gets a fulfillment by its ID.
-    pub async fn get(&self, id: &str) -> LsResult<Fulfillment> {
+    pub async fn get(&self, id: Uuid) -> LsResult<Fulfillment> {
         let request = Request::get(format!("fulfillments/{id}"));
         let result: ObjectResponse<Fulfillment> = self.client.request(request).await?;
+        Ok(result.data)
+    }
+
+    /// Mark a sale as fulfilled.
+    pub async fn fulfill(&self, id: Uuid) -> LsResult<Fulfilled> {
+        let payload = Payload::new().insert("sale_id", id).build();
+        let request = Request::post(format!("fulfillments/fulfill")).with_payload(payload);
+        let result: ObjectResponse<Fulfilled> = self.client.request(request).await?;
         Ok(result.data)
     }
 
